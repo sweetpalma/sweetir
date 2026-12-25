@@ -1,0 +1,10 @@
+services:
+  sweetir:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    platform: linux/amd64
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    command: ufbt
