@@ -1,6 +1,7 @@
 #include <furi.h>
 #include <gui/gui.h>
 #include <infrared_worker.h>
+#include <notification/notification_messages.h>
 #include <input/input.h>
 #include <stdlib.h>
 #include <string.h>
@@ -159,6 +160,8 @@ int32_t sweetir_app(void* p) {
     Gui* gui = furi_record_open(RECORD_GUI);
     gui_add_view_port(gui, view_port, GuiLayerFullscreen);
 
+    NotificationApp* notifications = furi_record_open(RECORD_NOTIFICATION);
+
     AppEvent event;
     bool running = true;
     bool ir_rx_active = false;
@@ -189,12 +192,14 @@ int32_t sweetir_app(void* p) {
                 state.screen = state.return_screen;
                 furi_mutex_release(state.mutex);
 
+                bool saved = false;
                 if(is_decoded) {
-                    ir_storage_save_parsed(btn_name, &msg);
+                    saved = ir_storage_save_parsed(btn_name, &msg);
                 } else if(raw && raw_cnt > 0) {
-                    ir_storage_save_raw(btn_name, raw, raw_cnt);
+                    saved = ir_storage_save_raw(btn_name, raw, raw_cnt);
                     free(raw);
                 }
+                notification_message(notifications, saved ? &sequence_success : &sequence_error);
             } else {
                 clear_capture_buffer(&state);
                 furi_mutex_release(state.mutex);
@@ -264,6 +269,7 @@ int32_t sweetir_app(void* p) {
             running = false;
             continue;
         } else if(menu_action == MenuActionNew || menu_action == MenuActionLoad) {
+            furi_record_close(RECORD_NOTIFICATION);
             view_port_enabled_set(view_port, false);
 
             FuriString* chosen_path = furi_string_alloc();
@@ -285,7 +291,9 @@ int32_t sweetir_app(void* p) {
         }
 
         if(ir_btn_to_handle) {
-            if(force_learn || !ir_storage_send_button(ir_btn_to_handle)) {
+            if(!force_learn && ir_storage_send_button(ir_btn_to_handle)) {
+                notification_message(notifications, &sequence_blink_red_100);
+            } else {
                 furi_mutex_acquire(state.mutex, FuriWaitForever);
                 clear_capture_buffer(&state);
                 state.ok_pressed = false;
@@ -313,6 +321,7 @@ int32_t sweetir_app(void* p) {
     clear_capture_buffer(&state);
     furi_mutex_release(state.mutex);
 
+    furi_record_close(RECORD_NOTIFICATION);
     view_port_enabled_set(view_port, false);
     gui_remove_view_port(gui, view_port);
     furi_record_close(RECORD_GUI);
