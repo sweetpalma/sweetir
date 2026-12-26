@@ -38,7 +38,7 @@ void screen_nav_draw(Canvas* canvas, const SweetIrState* state) {
     sel = (state->nav_selected == NavBtnLeft);
     prs = sel && state->ok_pressed;
     ui_draw_rbutton_bg(canvas, 2, 41 + oy, 18, 18, sel, prs);
-    ui_draw_arrow_icon(canvas, 11, 50 + oy + (prs ? 1 : 0), '<');
+    ui_draw_arrow_icon(canvas, 10, 50 + oy + (prs ? 1 : 0), '<');
 
     sel = (state->nav_selected == NavBtnOk);
     prs = sel && state->ok_pressed;

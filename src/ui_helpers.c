@@ -40,9 +40,9 @@ void ui_draw_chevron_button(
     /* Inner button is inset by 2px horizontally so outer rocker rails frame it */
     int32_t ix = x + 2;
     int32_t iw = w - 4;
-    int32_t half = iw / 2;
-    int32_t cx = ix + half;
-    int32_t tip_h = half;
+    int32_t tip_l = ix + (iw - 1) / 2;
+    int32_t tip_r = ix + iw / 2;
+    int32_t tip_h = tip_l - ix;
     if(tip_h > h - 4) tip_h = h - 4;
 
     canvas_set_color(canvas, ColorBlack);
@@ -63,31 +63,33 @@ void ui_draw_chevron_button(
         int32_t py = y + 1;
         for(int32_t dy = 0; dy < h; dy++) {
             int32_t d = point_up ? dy : (h - 1 - dy);
-            int32_t lx = (d < tip_h) ? (cx - d) : ix;
-            int32_t rx = (d < tip_h) ? (cx + d) : (ix + iw - 1);
+            int32_t lx = (d < tip_h) ? (tip_l - d) : ix;
+            int32_t rx = (d < tip_h) ? (tip_r + d) : (ix + iw - 1);
             canvas_draw_line(canvas, lx, py + dy, rx, py + dy);
         }
         canvas_set_color(canvas, ColorWhite);
     } else if(selected) {
         for(int32_t dy = 0; dy < h; dy++) {
             int32_t d = point_up ? dy : (h - 1 - dy);
-            int32_t lx = (d < tip_h) ? (cx - d) : ix;
-            int32_t rx = (d < tip_h) ? (cx + d) : (ix + iw - 1);
+            int32_t lx = (d < tip_h) ? (tip_l - d) : ix;
+            int32_t rx = (d < tip_h) ? (tip_r + d) : (ix + iw - 1);
             canvas_draw_line(canvas, lx, y + dy, rx, y + dy);
         }
         if(point_up) {
             canvas_draw_line(canvas, ix, y + h, ix + iw - 1, y + h);
         } else {
             int32_t shoulder_y = y + h - 1 - tip_h;
-            canvas_draw_line(canvas, ix, shoulder_y + 1, cx, y + h);
-            canvas_draw_line(canvas, ix + iw - 1, shoulder_y + 1, cx, y + h);
+            canvas_draw_line(canvas, ix, shoulder_y + 1, tip_l, y + h);
+            canvas_draw_line(canvas, ix + iw - 1, shoulder_y + 1, tip_r, y + h);
+            canvas_draw_line(canvas, tip_l, y + h, tip_r, y + h);
         }
         canvas_set_color(canvas, ColorWhite);
     } else {
         if(point_up) {
             int32_t shoulder_y = y + tip_h;
-            canvas_draw_line(canvas, cx, y, ix, shoulder_y);
-            canvas_draw_line(canvas, cx, y, ix + iw - 1, shoulder_y);
+            canvas_draw_line(canvas, tip_l, y, tip_r, y);
+            canvas_draw_line(canvas, tip_l, y, ix, shoulder_y);
+            canvas_draw_line(canvas, tip_r, y, ix + iw - 1, shoulder_y);
             canvas_draw_line(canvas, ix, shoulder_y, ix, y + h);
             canvas_draw_line(canvas, ix + iw - 1, shoulder_y, ix + iw - 1, y + h);
             canvas_draw_line(canvas, ix, y + h - 1, ix + iw - 1, y + h - 1);
@@ -97,10 +99,12 @@ void ui_draw_chevron_button(
             canvas_draw_line(canvas, ix, y, ix + iw - 1, y);
             canvas_draw_line(canvas, ix, y, ix, shoulder_y + 1);
             canvas_draw_line(canvas, ix + iw - 1, y, ix + iw - 1, shoulder_y + 1);
-            canvas_draw_line(canvas, ix, shoulder_y, cx, y + h - 1);
-            canvas_draw_line(canvas, ix + iw - 1, shoulder_y, cx, y + h - 1);
-            canvas_draw_line(canvas, ix, shoulder_y + 1, cx, y + h);
-            canvas_draw_line(canvas, ix + iw - 1, shoulder_y + 1, cx, y + h);
+            canvas_draw_line(canvas, ix, shoulder_y, tip_l, y + h - 1);
+            canvas_draw_line(canvas, ix + iw - 1, shoulder_y, tip_r, y + h - 1);
+            canvas_draw_line(canvas, tip_l, y + h - 1, tip_r, y + h - 1);
+            canvas_draw_line(canvas, ix, shoulder_y + 1, tip_l, y + h);
+            canvas_draw_line(canvas, ix + iw - 1, shoulder_y + 1, tip_r, y + h);
+            canvas_draw_line(canvas, tip_l, y + h, tip_r, y + h);
         }
     }
 }
@@ -129,14 +133,14 @@ void ui_draw_mute_icon(Canvas* canvas, int32_t cx, int32_t cy, bool selected) {
 
 void ui_draw_arrow_icon(Canvas* canvas, int32_t cx, int32_t cy, char dir) {
     if(dir == '^') {
-        canvas_draw_line(canvas, cx, cy - 2, cx - 3, cy + 1);
+        canvas_draw_line(canvas, cx - 1, cy - 2, cx - 4, cy + 1);
         canvas_draw_line(canvas, cx, cy - 2, cx + 3, cy + 1);
-        canvas_draw_line(canvas, cx, cy - 1, cx - 3, cy + 2);
+        canvas_draw_line(canvas, cx - 1, cy - 1, cx - 4, cy + 2);
         canvas_draw_line(canvas, cx, cy - 1, cx + 3, cy + 2);
     } else if(dir == 'v') {
-        canvas_draw_line(canvas, cx, cy + 2, cx - 3, cy - 1);
+        canvas_draw_line(canvas, cx - 1, cy + 2, cx - 4, cy - 1);
         canvas_draw_line(canvas, cx, cy + 2, cx + 3, cy - 1);
-        canvas_draw_line(canvas, cx, cy + 1, cx - 3, cy - 2);
+        canvas_draw_line(canvas, cx - 1, cy + 1, cx - 4, cy - 2);
         canvas_draw_line(canvas, cx, cy + 1, cx + 3, cy - 2);
     } else if(dir == '<') {
         canvas_draw_line(canvas, cx - 2, cy, cx + 1, cy - 3);
@@ -152,12 +156,12 @@ void ui_draw_arrow_icon(Canvas* canvas, int32_t cx, int32_t cy, char dir) {
 }
 
 void ui_draw_plus_icon(Canvas* canvas, int32_t cx, int32_t cy) {
-    canvas_draw_box(canvas, cx - 4, cy - 1, 9, 2);
-    canvas_draw_box(canvas, cx - 1, cy - 4, 2, 9);
+    canvas_draw_box(canvas, cx - 4, cy - 1, 8, 2);
+    canvas_draw_box(canvas, cx - 1, cy - 4, 2, 8);
 }
 
 void ui_draw_minus_icon(Canvas* canvas, int32_t cx, int32_t cy) {
-    canvas_draw_box(canvas, cx - 4, cy - 1, 9, 2);
+    canvas_draw_box(canvas, cx - 4, cy - 1, 8, 2);
 }
 
 void ui_draw_hamburger_icon(Canvas* canvas, int32_t cx, int32_t cy) {

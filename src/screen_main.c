@@ -50,26 +50,26 @@ void screen_main_draw(Canvas* canvas, const SweetIrState* state) {
     bool sel_vol_up = (state->main_selected == MainBtnVolUp);
     bool prs_vol_up = sel_vol_up && state->ok_pressed;
 
-    ui_draw_chevron_button(canvas, 4, 53 + oy, 25, 18, true, sel_ch_next, prs_ch_next);
+    ui_draw_chevron_button(canvas, 3, 53 + oy, 26, 18, true, sel_ch_next, prs_ch_next);
     ui_draw_arrow_icon(canvas, 16, 63 + oy + (prs_ch_next ? 1 : 0), '^');
 
-    ui_draw_chevron_button(canvas, 35, 53 + oy, 25, 18, true, sel_vol_up, prs_vol_up);
-    ui_draw_plus_icon(canvas, 47, 63 + oy + (prs_vol_up ? 1 : 0));
+    ui_draw_chevron_button(canvas, 35, 53 + oy, 26, 18, true, sel_vol_up, prs_vol_up);
+    ui_draw_plus_icon(canvas, 48, 63 + oy + (prs_vol_up ? 1 : 0));
 
     canvas_set_color(canvas, ColorBlack);
     ui_draw_tiny_str_centered(canvas, 16, 77 + oy, "CHANNEL");
-    ui_draw_tiny_str_centered(canvas, 47, 77 + oy, "VOLUME");
+    ui_draw_tiny_str_centered(canvas, 48, 77 + oy, "VOLUME");
 
     bool sel_ch_prev = (state->main_selected == MainBtnChPrev);
     bool prs_ch_prev = sel_ch_prev && state->ok_pressed;
     bool sel_vol_dn = (state->main_selected == MainBtnVolDn);
     bool prs_vol_dn = sel_vol_dn && state->ok_pressed;
 
-    ui_draw_chevron_button(canvas, 4, 86 + oy, 25, 18, false, sel_ch_prev, prs_ch_prev);
+    ui_draw_chevron_button(canvas, 3, 86 + oy, 26, 18, false, sel_ch_prev, prs_ch_prev);
     ui_draw_arrow_icon(canvas, 16, 93 + oy + (prs_ch_prev ? 1 : 0), 'v');
 
-    ui_draw_chevron_button(canvas, 35, 86 + oy, 25, 18, false, sel_vol_dn, prs_vol_dn);
-    ui_draw_minus_icon(canvas, 47, 93 + oy + (prs_vol_dn ? 1 : 0));
+    ui_draw_chevron_button(canvas, 35, 86 + oy, 26, 18, false, sel_vol_dn, prs_vol_dn);
+    ui_draw_minus_icon(canvas, 48, 93 + oy + (prs_vol_dn ? 1 : 0));
 
     bool sel_menu = (state->main_selected == MainBtnMenu);
     bool prs_menu = sel_menu && state->ok_pressed;
