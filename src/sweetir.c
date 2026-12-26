@@ -329,6 +329,7 @@ int32_t sweetir_app(void* p) {
     infrared_worker_free(ir_worker);
     furi_message_queue_free(event_queue);
     furi_mutex_free(state.mutex);
+    ir_storage_free();
 
     return 0;
 }
