@@ -313,6 +313,13 @@ void ir_storage_ensure_file(void) {
     furi_record_close(RECORD_STORAGE);
 }
 
+bool ir_storage_has_button(const char* name) {
+    for(CachedSignal* sig = cache_head; sig; sig = sig->next) {
+        if(strcmp(sig->name, name) == 0) return true;
+    }
+    return false;
+}
+
 bool ir_storage_send_button(const char* name) {
     for(CachedSignal* sig = cache_head; sig; sig = sig->next) {
         if(strcmp(sig->name, name) != 0) continue;

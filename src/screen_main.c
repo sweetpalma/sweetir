@@ -37,9 +37,15 @@ void screen_main_draw(Canvas* canvas, const SweetIrState* state) {
 
     ui_draw_rbutton_bg(canvas, 6, 19 + oy, 21, 20, sel_power, prs_power);
     ui_draw_power_icon(canvas, 16, 29 + oy + (prs_power ? 1 : 0), sel_power);
+    if(!ir_storage_has_button(main_buttons[MainBtnPower].name)) {
+        ui_draw_unassigned_dot(canvas, 23, 35 + oy + (prs_power ? 1 : 0), sel_power);
+    }
 
     ui_draw_rbutton_bg(canvas, 37, 19 + oy, 21, 20, sel_mute, prs_mute);
     ui_draw_mute_icon(canvas, 47, 29 + oy + (prs_mute ? 1 : 0), sel_mute);
+    if(!ir_storage_has_button(main_buttons[MainBtnMute].name)) {
+        ui_draw_unassigned_dot(canvas, 54, 35 + oy + (prs_mute ? 1 : 0), sel_mute);
+    }
 
     canvas_set_color(canvas, ColorBlack);
     ui_draw_tiny_str_centered(canvas, 16, 43 + oy, "POWER");
@@ -52,9 +58,15 @@ void screen_main_draw(Canvas* canvas, const SweetIrState* state) {
 
     ui_draw_chevron_button(canvas, 3, 53 + oy, 26, 18, true, sel_ch_next, prs_ch_next);
     ui_draw_arrow_icon(canvas, 16, 63 + oy + (prs_ch_next ? 1 : 0), '^');
+    if(!ir_storage_has_button(main_buttons[MainBtnChNext].name)) {
+        ui_draw_unassigned_dot(canvas, 23, 67 + oy + (prs_ch_next ? 1 : 0), sel_ch_next);
+    }
 
     ui_draw_chevron_button(canvas, 35, 53 + oy, 26, 18, true, sel_vol_up, prs_vol_up);
     ui_draw_plus_icon(canvas, 48, 63 + oy + (prs_vol_up ? 1 : 0));
+    if(!ir_storage_has_button(main_buttons[MainBtnVolUp].name)) {
+        ui_draw_unassigned_dot(canvas, 55, 67 + oy + (prs_vol_up ? 1 : 0), sel_vol_up);
+    }
 
     canvas_set_color(canvas, ColorBlack);
     ui_draw_tiny_str_centered(canvas, 16, 77 + oy, "CHANNEL");
@@ -67,9 +79,15 @@ void screen_main_draw(Canvas* canvas, const SweetIrState* state) {
 
     ui_draw_chevron_button(canvas, 3, 86 + oy, 26, 18, false, sel_ch_prev, prs_ch_prev);
     ui_draw_arrow_icon(canvas, 16, 93 + oy + (prs_ch_prev ? 1 : 0), 'v');
+    if(!ir_storage_has_button(main_buttons[MainBtnChPrev].name)) {
+        ui_draw_unassigned_dot(canvas, 22, 93 + oy + (prs_ch_prev ? 1 : 0), sel_ch_prev);
+    }
 
     ui_draw_chevron_button(canvas, 35, 86 + oy, 26, 18, false, sel_vol_dn, prs_vol_dn);
     ui_draw_minus_icon(canvas, 48, 93 + oy + (prs_vol_dn ? 1 : 0));
+    if(!ir_storage_has_button(main_buttons[MainBtnVolDn].name)) {
+        ui_draw_unassigned_dot(canvas, 54, 93 + oy + (prs_vol_dn ? 1 : 0), sel_vol_dn);
+    }
 
     bool sel_menu = (state->main_selected == MainBtnMenu);
     bool prs_menu = sel_menu && state->ok_pressed;

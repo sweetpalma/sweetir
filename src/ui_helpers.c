@@ -193,6 +193,11 @@ void ui_draw_source_icon(Canvas* canvas, int32_t cx, int32_t cy) {
     canvas_draw_line(canvas, cx + 5, cy, cx + 2, cy + 3);
 }
 
+void ui_draw_unassigned_dot(Canvas* canvas, int32_t x, int32_t y, bool selected) {
+    canvas_set_color(canvas, selected ? ColorWhite : ColorBlack);
+    canvas_draw_box(canvas, x, y, 2, 2);
+}
+
 /* Compact 5px-tall pixel font (up to 4px wide per glyph, 1px spacing) */
 typedef struct {
     char ch;
