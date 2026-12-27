@@ -269,7 +269,6 @@ int32_t sweetir_app(void* p) {
             running = false;
             continue;
         } else if(menu_action == MenuActionNew || menu_action == MenuActionLoad) {
-            furi_record_close(RECORD_NOTIFICATION);
             view_port_enabled_set(view_port, false);
 
             FuriString* chosen_path = furi_string_alloc();
