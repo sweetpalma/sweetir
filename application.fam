@@ -1,6 +1,6 @@
 App(
     appid="sweetir",
-    name="Sweet IR",
+    name="SweetIR",
     apptype=FlipperAppType.EXTERNAL,
     entry_point="sweetir_app",
     stack_size=4 * 1024,
