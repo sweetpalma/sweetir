@@ -41,6 +41,7 @@ static bool app_config_read_remote_path(Storage* storage, FuriString* out_path) 
         }
         if(!flipper_format_read_string(ff, "remote_path", out_path)) break;
         if(furi_string_empty(out_path)) break;
+        ir_storage_recover(storage, furi_string_get_cstr(out_path));
         if(!storage_file_exists(storage, furi_string_get_cstr(out_path))) break;
         ok = true;
     } while(false);

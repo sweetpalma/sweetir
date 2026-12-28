@@ -12,6 +12,7 @@
 void ir_storage_set_path(const char* path);
 const char* ir_storage_get_name(void);
 void ir_storage_ensure_file(void);
+bool ir_storage_recover(Storage* storage, const char* path);
 bool ir_storage_has_button(const char* name);
 bool ir_storage_send_button(const char* name);
 bool ir_storage_save_parsed(const char* name, const InfraredMessage* message);
