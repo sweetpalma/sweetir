@@ -146,7 +146,6 @@ int32_t sweetir_app(void* p) {
 
     InfraredWorker* ir_worker = infrared_worker_alloc();
     infrared_worker_rx_enable_signal_decoding(ir_worker, true);
-    infrared_worker_rx_enable_blink_on_receiving(ir_worker, true);
 
     IrCallbackContext ir_cb_ctx = {
         .state = &state,
@@ -208,6 +207,8 @@ int32_t sweetir_app(void* p) {
                 furi_mutex_release(state.mutex);
             }
 
+            /* Stop after the result sequence: an active blink avoids its extra 100ms delay. */
+            notification_message(notifications, &sequence_blink_stop);
             view_port_update(view_port);
             continue;
         }
@@ -265,6 +266,7 @@ int32_t sweetir_app(void* p) {
 
         if(stop_learn && ir_rx_active) {
             infrared_worker_rx_stop(ir_worker);
+            notification_message(notifications, &sequence_blink_stop);
             ir_rx_active = false;
         }
 
@@ -306,6 +308,7 @@ int32_t sweetir_app(void* p) {
                 view_port_update(view_port);
 
                 infrared_worker_rx_start(ir_worker);
+                notification_message(notifications, &sequence_blink_start_cyan);
                 ir_rx_active = true;
                 continue;
             }
@@ -316,6 +319,7 @@ int32_t sweetir_app(void* p) {
 
     if(ir_rx_active) {
         infrared_worker_rx_stop(ir_worker);
+        notification_message(notifications, &sequence_blink_stop);
     }
 
     furi_mutex_acquire(state.mutex, FuriWaitForever);
