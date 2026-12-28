@@ -24,6 +24,16 @@ typedef struct CachedSignal {
 static char active_ir_path[256] = SWEETIR_DEFAULT_IR_FILE;
 static char active_ir_name[64] = "Remote";
 static CachedSignal* cache_head = NULL;
+static FuriMutex* cache_mutex = NULL;
+
+static inline void cache_lock(void) {
+    furi_check(cache_mutex);
+    furi_check(furi_mutex_acquire(cache_mutex, FuriWaitForever) == FuriStatusOk);
+}
+
+static inline void cache_unlock(void) {
+    furi_check(furi_mutex_release(cache_mutex) == FuriStatusOk);
+}
 
 static char* dup_cstr(const char* s) {
     size_t len = strlen(s) + 1;
@@ -39,7 +49,7 @@ static void free_cached_signal(CachedSignal* sig) {
     free(sig);
 }
 
-void ir_storage_free(void) {
+static void cache_clear(void) {
     CachedSignal* cur = cache_head;
     while(cur) {
         CachedSignal* next = cur->next;
@@ -47,6 +57,21 @@ void ir_storage_free(void) {
         cur = next;
     }
     cache_head = NULL;
+}
+
+void ir_storage_init(void) {
+    if(!cache_mutex) {
+        cache_mutex = furi_mutex_alloc(FuriMutexTypeNormal);
+    }
+}
+
+void ir_storage_free(void) {
+    if(!cache_mutex) return;
+    cache_lock();
+    cache_clear();
+    cache_unlock();
+    furi_mutex_free(cache_mutex);
+    cache_mutex = NULL;
 }
 
 static void cache_remove(const char* name) {
@@ -121,7 +146,7 @@ bool ir_storage_recover(Storage* storage, const char* path) {
 }
 
 static void ir_storage_reload_cache(void) {
-    ir_storage_free();
+    cache_clear();
 
     Storage* storage = furi_record_open(RECORD_STORAGE);
     ir_storage_recover(storage, active_ir_path);
@@ -200,6 +225,9 @@ static void ir_storage_reload_cache(void) {
 
 void ir_storage_set_path(const char* path) {
     if(!path || path[0] == '\0') return;
+
+    cache_lock();
+
     strlcpy(active_ir_path, path, sizeof(active_ir_path));
 
     const char* slash = strrchr(active_ir_path, '/');
@@ -220,10 +248,15 @@ void ir_storage_set_path(const char* path) {
     }
 
     ir_storage_reload_cache();
+
+    cache_unlock();
 }
 
-const char* ir_storage_get_name(void) {
-    return active_ir_name;
+void ir_storage_get_name(char* out, size_t out_size) {
+    if(!out || out_size == 0) return;
+    cache_lock();
+    strlcpy(out, active_ir_name, out_size);
+    cache_unlock();
 }
 
 static bool ir_storage_write_signal(FlipperFormat* ff, const CachedSignal* sig) {
@@ -372,13 +405,21 @@ void ir_storage_ensure_file(void) {
 }
 
 bool ir_storage_has_button(const char* name) {
+    bool found = false;
+    cache_lock();
     for(CachedSignal* sig = cache_head; sig; sig = sig->next) {
-        if(strcmp(sig->name, name) == 0) return true;
+        if(strcmp(sig->name, name) == 0) {
+            found = true;
+            break;
+        }
     }
-    return false;
+    cache_unlock();
+    return found;
 }
 
 bool ir_storage_send_button(const char* name) {
+    bool sent = false;
+    cache_lock();
     for(CachedSignal* sig = cache_head; sig; sig = sig->next) {
         if(strcmp(sig->name, name) != 0) continue;
 
@@ -390,9 +431,11 @@ bool ir_storage_send_button(const char* name) {
             infrared_send_raw_ext(
                 sig->raw_timings, sig->raw_cnt, true, sig->raw_frequency, sig->raw_duty_cycle);
         }
-        return true;
+        sent = true;
+        break;
     }
-    return false;
+    cache_unlock();
+    return sent;
 }
 
 bool ir_storage_save_parsed(const char* name, const InfraredMessage* message) {
@@ -406,7 +449,9 @@ bool ir_storage_save_parsed(const char* name, const InfraredMessage* message) {
     furi_record_close(RECORD_STORAGE);
 
     if(saved) {
+        cache_lock();
         cache_put_parsed(name, message);
+        cache_unlock();
     }
 
     return saved;
@@ -433,7 +478,9 @@ bool ir_storage_save_raw(const char* name, const uint32_t* timings, size_t timin
     furi_record_close(RECORD_STORAGE);
 
     if(saved) {
+        cache_lock();
         cache_put_raw(name, timings, timings_cnt, frequency, duty_cycle);
+        cache_unlock();
     }
 
     return saved;

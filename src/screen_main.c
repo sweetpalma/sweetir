@@ -26,7 +26,9 @@ static const MainButtonMeta main_buttons[MainBtnCount] = {
 void screen_main_draw(Canvas* canvas, const SweetIrState* state) {
     canvas_set_color(canvas, ColorBlack);
     canvas_set_font(canvas, FontPrimary);
-    canvas_draw_str_aligned(canvas, 32, 13, AlignCenter, AlignBottom, ir_storage_get_name());
+    char remote_name[16];
+    ir_storage_get_name(remote_name, sizeof(remote_name));
+    canvas_draw_str_aligned(canvas, 32, 13, AlignCenter, AlignBottom, remote_name);
 
     const int32_t oy = MAIN_BTN_Y_OFFSET;
 

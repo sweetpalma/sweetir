@@ -9,8 +9,9 @@
 #define SWEETIR_IR_DIR          EXT_PATH("infrared")
 #define SWEETIR_DEFAULT_IR_FILE EXT_PATH("infrared/Remote.ir")
 
+void ir_storage_init(void);
 void ir_storage_set_path(const char* path);
-const char* ir_storage_get_name(void);
+void ir_storage_get_name(char* out, size_t out_size);
 void ir_storage_ensure_file(void);
 bool ir_storage_recover(Storage* storage, const char* path);
 bool ir_storage_has_button(const char* name);

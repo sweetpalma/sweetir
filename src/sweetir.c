@@ -110,10 +110,13 @@ static void clear_capture_buffer(SweetIrState* state) {
 int32_t sweetir_app(void* p) {
     UNUSED(p);
 
+    ir_storage_init();
+
     FuriString* remote_path = furi_string_alloc();
     bool ready = app_config_load_or_setup(remote_path);
     if(!ready) {
         furi_string_free(remote_path);
+        ir_storage_free();
         return 0;
     }
 
