@@ -30,7 +30,7 @@ void screen_about_draw(Canvas* canvas, const SweetIrState* state) {
     ui_draw_tiny_str_left(canvas, 39, 91, "PRESS");
 
     ui_draw_tiny_str_left(canvas, 2, 99, "OK (HOLD)");
-    ui_draw_tiny_str_left(canvas, 39, 99, "EDIT");
+    ui_draw_tiny_str_left(canvas, 39, 99, "REPEAT");
 
     ui_draw_return_icon(canvas, 15, 121);
     ui_draw_tiny_str_left(canvas, 22, 119, "TO MENU");

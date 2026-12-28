@@ -14,6 +14,7 @@
 #include "screen_main.h"
 #include "screen_menu.h"
 #include "screen_nav.h"
+#include "ui_helpers.h"
 
 typedef enum {
     AppEventTypeInput,
@@ -52,6 +53,10 @@ static void sweetir_draw_callback(Canvas* canvas, void* ctx) {
 
 static void sweetir_input_callback(InputEvent* input_event, void* ctx) {
     FuriMessageQueue* event_queue = ctx;
+    /* Sending can be slower than key repeat: drop repeats so none are left over after release. */
+    if(input_event->type == InputTypeRepeat && furi_message_queue_get_count(event_queue) > 0) {
+        return;
+    }
     AppEvent event = {
         .type = AppEventTypeInput,
         .input = *input_event,
@@ -132,6 +137,7 @@ int32_t sweetir_app(void* p) {
         .nav_selected = NavBtnUp,
         .menu_selected = MenuBtnNew,
         .ok_pressed = false,
+        .edit_mode = false,
         .pending_ir_button = NULL,
         .pending_ir_force_learn = false,
         .pending_menu_action = MenuActionNone,
@@ -169,7 +175,11 @@ int32_t sweetir_app(void* p) {
     bool ir_rx_active = false;
 
     while(running) {
-        if(furi_message_queue_get(event_queue, &event, FuriWaitForever) != FuriStatusOk) {
+        bool jiggling = UI_JIGGLE_AMOUNT > 0 && state.edit_mode &&
+                        (state.screen == ScreenMain || state.screen == ScreenNav);
+        uint32_t timeout = jiggling ? furi_ms_to_ticks(UI_JIGGLE_PERIOD_MS) : FuriWaitForever;
+        if(furi_message_queue_get(event_queue, &event, timeout) != FuriStatusOk) {
+            if(jiggling) view_port_update(view_port);
             continue;
         }
 
