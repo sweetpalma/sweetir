@@ -164,9 +164,10 @@ bool screen_main_input(SweetIrState* state, InputKey key, InputType type) {
         }
         break;
     case InputKeyBack:
+        /* Ignore repeats: Back may still be held from leaving another screen. */
+        if(type != InputTypeShort) break;
         if(!state->edit_mode) return false;
-        /* Ignore repeats, so holding Back does not also exit the app. */
-        if(type == InputTypeShort) state->edit_mode = false;
+        state->edit_mode = false;
         break;
     default:
         break;
