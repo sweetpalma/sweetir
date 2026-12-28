@@ -167,7 +167,9 @@ bool app_config_prompt_open_remote(FuriString* out_remote_path) {
     return true;
 }
 
-bool app_config_load_or_setup(FuriString* out_remote_path) {
+bool app_config_load_or_setup(FuriString* out_remote_path, bool* out_created) {
+    *out_created = false;
+
     Storage* storage = furi_record_open(RECORD_STORAGE);
     bool have_remote = app_config_read_remote_path(storage, out_remote_path);
     if(!have_remote) {
@@ -194,6 +196,7 @@ bool app_config_load_or_setup(FuriString* out_remote_path) {
 
         if(res == DialogMessageButtonRight) {
             configured = app_config_prompt_new_remote(out_remote_path);
+            *out_created = configured;
         } else if(res == DialogMessageButtonLeft) {
             configured = app_config_prompt_open_remote(out_remote_path);
         } else {

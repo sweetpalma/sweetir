@@ -2,6 +2,8 @@
 #include "screen_nav.h"
 #include "ui_helpers.h"
 
+#include <string.h>
+
 #define NAV_BTN_Y_OFFSET 4
 
 typedef struct {
@@ -24,6 +26,13 @@ static const NavButtonMeta nav_buttons[NavBtnCount] = {
     [NavBtnBack] = {"Back", NavBtnDown, NavBtnBack, NavBtnMenu, NavBtnSource, 4, false},
     [NavBtnSource] = {"Input", NavBtnRight, NavBtnSource, NavBtnBack, NavBtnSource, 5, false},
 };
+
+bool screen_nav_uses_signal(const char* name) {
+    for(size_t i = 0; i < NavBtnCount; i++) {
+        if(strcmp(nav_buttons[i].label, name) == 0) return true;
+    }
+    return false;
+}
 
 static UiOffset nav_button_offset(const SweetIrState* state, NavButton btn) {
     UiOffset offset = {0, 0};

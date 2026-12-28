@@ -112,13 +112,18 @@ static void clear_capture_buffer(SweetIrState* state) {
     state->learn_button_name = NULL;
 }
 
+static bool sweetir_uses_signal(const char* name) {
+    return screen_main_uses_signal(name) || screen_nav_uses_signal(name);
+}
+
 int32_t sweetir_app(void* p) {
     UNUSED(p);
 
-    ir_storage_init();
+    ir_storage_init(sweetir_uses_signal);
 
     FuriString* remote_path = furi_string_alloc();
-    bool ready = app_config_load_or_setup(remote_path);
+    bool created = false;
+    bool ready = app_config_load_or_setup(remote_path, &created);
     if(!ready) {
         furi_string_free(remote_path);
         ir_storage_free();
@@ -137,7 +142,7 @@ int32_t sweetir_app(void* p) {
         .nav_selected = NavBtnUp,
         .menu_selected = MenuBtnNew,
         .ok_pressed = false,
-        .edit_mode = false,
+        .edit_mode = created, /* A new remote has no buttons yet */
         .pending_ir_button = NULL,
         .pending_ir_force_learn = false,
         .pending_menu_action = MenuActionNone,
@@ -295,6 +300,10 @@ int32_t sweetir_app(void* p) {
                 furi_mutex_acquire(state.mutex, FuriWaitForever);
                 state.screen = ScreenMain;
                 state.ok_pressed = false;
+                if(menu_action == MenuActionNew) {
+                    state.main_selected = MainBtnPower;
+                    state.edit_mode = true;
+                }
                 furi_mutex_release(state.mutex);
             }
 
@@ -304,8 +313,11 @@ int32_t sweetir_app(void* p) {
         }
 
         if(ir_btn_to_handle) {
-            if(!force_learn && ir_storage_send_button(ir_btn_to_handle)) {
-                notification_message(notifications, &sequence_blink_red_100);
+            if(!force_learn) {
+                /* Unassigned buttons do nothing: learning is only available in edit mode. */
+                if(ir_storage_send_button(ir_btn_to_handle)) {
+                    notification_message(notifications, &sequence_blink_red_100);
+                }
             } else {
                 furi_mutex_acquire(state.mutex, FuriWaitForever);
                 clear_capture_buffer(&state);

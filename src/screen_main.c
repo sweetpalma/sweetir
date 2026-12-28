@@ -2,6 +2,8 @@
 #include "screen_main.h"
 #include "ui_helpers.h"
 
+#include <string.h>
+
 #define MAIN_BTN_Y_OFFSET 2
 
 typedef struct {
@@ -23,6 +25,14 @@ static const MainButtonMeta main_buttons[MainBtnCount] = {
     [MainBtnMenu] = {"Menu", MainBtnChPrev, MainBtnMenu, MainBtnMenu, MainBtnNav, false},
     [MainBtnNav] = {"Nav", MainBtnVolDn, MainBtnNav, MainBtnMenu, MainBtnNav, false},
 };
+
+bool screen_main_uses_signal(const char* name) {
+    for(size_t i = 0; i < MainBtnCount; i++) {
+        if(i == MainBtnMenu || i == MainBtnNav) continue; /* These only switch screens */
+        if(strcmp(main_buttons[i].name, name) == 0) return true;
+    }
+    return false;
+}
 
 typedef struct {
     int32_t x;

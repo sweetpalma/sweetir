@@ -9,7 +9,11 @@
 #define SWEETIR_IR_DIR          EXT_PATH("infrared")
 #define SWEETIR_DEFAULT_IR_FILE EXT_PATH("infrared/Remote.ir")
 
-void ir_storage_init(void);
+/* Tells whether the app has a button for a signal with this name. */
+typedef bool (*IrStorageNameFilter)(const char* name);
+
+/* Only signals accepted by the filter are kept in memory. */
+void ir_storage_init(IrStorageNameFilter filter);
 void ir_storage_set_path(const char* path);
 void ir_storage_get_name(char* out, size_t out_size);
 void ir_storage_ensure_file(void);

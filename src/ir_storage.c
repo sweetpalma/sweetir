@@ -25,6 +25,7 @@ static char active_ir_path[256] = SWEETIR_DEFAULT_IR_FILE;
 static char active_ir_name[64] = "Remote";
 static CachedSignal* cache_head = NULL;
 static FuriMutex* cache_mutex = NULL;
+static IrStorageNameFilter cache_filter = NULL;
 
 static inline void cache_lock(void) {
     furi_check(cache_mutex);
@@ -59,7 +60,9 @@ static void cache_clear(void) {
     cache_head = NULL;
 }
 
-void ir_storage_init(void) {
+void ir_storage_init(IrStorageNameFilter filter) {
+    furi_check(filter);
+    cache_filter = filter;
     if(!cache_mutex) {
         cache_mutex = furi_mutex_alloc(FuriMutexTypeNormal);
     }
@@ -169,6 +172,8 @@ static void ir_storage_reload_cache(void) {
         if(furi_string_cmp_str(header, IR_FILE_HEADER) != 0 || version != IR_FILE_VERSION) break;
 
         while(flipper_format_read_string(ff, "name", cur_name)) {
+            /* Skip before reading the data: raw signals can be large. */
+            if(!cache_filter(furi_string_get_cstr(cur_name))) continue;
             if(!flipper_format_read_string(ff, "type", sig_type)) break;
 
             if(furi_string_cmp_str(sig_type, "parsed") == 0) {
